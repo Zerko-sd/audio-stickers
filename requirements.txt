@@ -1,0 +1,3 @@
+# Python function api/instagram.py. Unpinned on purpose: each deploy picks up
+# yt-dlp's latest Instagram fixes.
+yt-dlp
