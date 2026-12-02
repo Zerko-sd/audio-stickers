@@ -1,17 +1,18 @@
 'use client';
 // A draggable bookmarklet link. React refuses `javascript:` hrefs, so set it on the DOM node.
 import {useEffect, useRef, useState} from 'react';
+import {bookmarkletBody, type BookmarkletName} from '@/lib/bookmarklet';
 
-export function Bookmarklet({file, label}: {file: 'instagram' | 'youtube' | 'whatsapp'; label: string}) {
+export function Bookmarklet({file, label}: {file: BookmarkletName; label: string}) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState(false);
 
   useEffect(() => {
     let live = true;
-    fetch(`/bookmarklets/${file}.js`).then(r => r.text()).then(code => {
+    const read = (name: string) => fetch(`/bookmarklets/${name}.js`).then(r => r.text());
+    bookmarkletBody(file, location.origin, read).then(body => {
       if (!live || !ref.current) return;
-      const body = `void((()=>{const APP=${JSON.stringify(location.origin)};\n${code}\n})())`;
       ref.current.setAttribute('href', 'javascript:' + encodeURIComponent(body));
       setReady(true);
     });

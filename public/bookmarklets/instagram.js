@@ -1,4 +1,4 @@
-// "Grab Reel" bookmarklet body. Runs on an Instagram Reel or video post in the
+// Instagram half of the "Grab video" bookmarklet. Runs on an Instagram Reel or video post in the
 // person's own browser, downloads that post's video there, and hands the bytes to
 // the Audio Stickers window it opens. `APP` (the app's origin) is defined by the
 // wrapper the app builds around this file.
@@ -100,12 +100,12 @@ async function download(url, label) {
 
 (async () => {
   if (!/(^|\.)instagram\.com$/.test(location.hostname)) {
-    say('Open an Instagram Reel first, then click Grab Reel again.', true);
+    say('Open a YouTube video or Instagram Reel first, then click Grab video again.', true);
     return;
   }
   const code = codeFrom(location.pathname);
   if (!code) {
-    say('Open the Reel on its own page (the link should contain /reel/ or /p/), then click Grab Reel.', true);
+    say('Open the Reel on its own page (the link should contain /reel/ or /p/), then click Grab video.', true);
     return;
   }
   // Open the app now, while the click still counts as a user gesture.

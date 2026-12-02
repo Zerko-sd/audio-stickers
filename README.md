@@ -10,10 +10,15 @@ All conversion runs in the browser with WebCodecs and Canvas, so you need Chrome
 
 ## Sources
 
-| Source | How it loads |
+**Grab video (the main way).** Drag the *Grab video* button to your bookmarks bar once. Then open a video on youtube.com or a Reel on instagram.com and click the bookmark. The video downloads in your own browser, with no sign-in, and opens in Audio Stickers. YouTube and Instagram block cloud servers like Vercel's, but not people's own connections, so this works where pasting a link does not.
+
+- On YouTube, `public/bookmarklets/youtube.js` asks youtube.com for the video's streams without cookies and downloads H.264 ≤ 720p video plus AAC audio.
+- On Instagram, `public/bookmarklets/instagram.js` reads the Reel's video from the page.
+- `lib/bookmarklet.ts` joins both into one bookmark that runs the half matching the page.
+
+| Fallback | How it loads |
 | --- | --- |
-| YouTube | `/api/youtube` resolves the link with [youtubei.js](https://github.com/LuanRT/YouTube.js) and streams H.264 ≤ 720p video plus AAC audio. Videos up to 1 hour. |
-| Instagram | Paste a Reel or post link. `api/instagram.py` (a Vercel Python function) resolves it with [yt-dlp](https://github.com/yt-dlp/yt-dlp), limited to Instagram links and its Instagram extractor. `/api/media` then relays the file from Instagram's CDN; it only fetches from `*.cdninstagram.com` and `*.fbcdn.net`, checking every redirect. If Instagram blocks the server, the **Grab Reel** bookmarklet downloads the Reel in your own browser instead. |
+| Paste a link | YouTube links go through `/api/youtube` ([youtubei.js](https://github.com/LuanRT/YouTube.js)); Instagram links through `api/instagram.py` ([yt-dlp](https://github.com/yt-dlp/yt-dlp)) and the `/api/media` CDN relay. Works locally; often blocked on Vercel. |
 | Video file | Drop or pick an MP4, MOV or WebM file. It stays on your device. |
 
 ## Sending with sound
@@ -34,7 +39,7 @@ python -m unittest tests/test_instagram.py   # Instagram link checks
 
 Import the folder as a Vercel project (framework: Next.js), or run `npx vercel`. No environment variables are needed.
 
-**From Vercel's servers:** YouTube and Instagram both sometimes block datacenter IPs. When that happens the app says so. For Instagram, use the Grab Reel button; for either site, you can drop in a file. `scripts/check-youtube.mjs` shows which YouTube clients work from a given machine. yt-dlp is unpinned in `requirements.txt`, so redeploying picks up its latest Instagram fixes.
+**From Vercel's servers:** YouTube and Instagram both block datacenter IPs, which is why Grab video is the main way in. `scripts/check-youtube.mjs` shows which YouTube clients work from a given machine. yt-dlp is unpinned in `requirements.txt`, so redeploying picks up its latest Instagram fixes.
 
 ## Layout
 
@@ -43,7 +48,7 @@ Import the folder as a Vercel project (framework: Next.js), or run `npx vercel`.
 - `lib/sticker/`: `convert.ts` (frames, size fitting), `mp4.ts` (progressive and fragmented MP4 → WebCodecs), `webp.ts` (animated WebP + WhatsApp EXIF), `ogg.ts` (Ogg Opus)
 - `lib/server/youtube.ts`, `app/api/youtube/route.ts`: YouTube lookup and streaming
 - `api/instagram.py`, `app/api/media/route.ts`: Instagram lookup (yt-dlp) and the CDN relay
-- `public/bookmarklets/`: Grab Reel and Send sticker
+- `public/bookmarklets/`, `lib/bookmarklet.ts`: Grab video (YouTube + Instagram) and Send sticker
 - `app/send/page.tsx`: the window the Send sticker bookmarklet opens
 
 ## Credits

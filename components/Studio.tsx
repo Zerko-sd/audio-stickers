@@ -8,7 +8,7 @@ import {
 } from '@/lib/sticker/convert';
 import {saveLatest} from '@/lib/store';
 
-type Tab = 'youtube' | 'instagram' | 'file';
+type Tab = 'grab' | 'file';
 type Media = {
   name: string; url: string; video: ArrayBuffer; audio: AudioBuffer;
   width: number; height: number; duration: number; peaks: Float32Array;
@@ -18,8 +18,8 @@ type Busy = {message: string; fraction: number | null};
 
 // Sites whose bookmarklets hand video over to this page, and the origins they post from.
 const HANDOFF = {
-  instagram: {origins: ['https://www.instagram.com'], name: 'Instagram', button: 'Grab Reel', thing: 'an Instagram Reel'},
-  youtube: {origins: ['https://www.youtube.com', 'https://m.youtube.com'], name: 'YouTube', button: 'Grab YouTube', thing: 'a YouTube video'}
+  instagram: {origins: ['https://www.instagram.com'], name: 'Instagram', button: 'Grab video', thing: 'an Instagram Reel'},
+  youtube: {origins: ['https://www.youtube.com', 'https://m.youtube.com'], name: 'YouTube', button: 'Grab video', thing: 'a YouTube video'}
 } as const;
 const MAX_FILE = 500 * 1024 * 1024;
 
@@ -52,7 +52,7 @@ async function download(url: string, onBytes: (received: number, total: number) 
 }
 
 export function Studio() {
-  const [tab, setTab] = useState<Tab>('youtube');
+  const [tab, setTab] = useState<Tab>('grab');
   const [link, setLink] = useState('');
   const [media, setMedia] = useState<Media | null>(null);
   const [busy, setBusy] = useState<Busy | null>(null);
@@ -164,10 +164,8 @@ export function Studio() {
     const value = link.trim();
     if (!value) return;
     if (/^https?:\/\/([\w-]+\.)?instagram\.com\//i.test(value)) {
-      setTab('instagram');
       void loadInstagram();
     } else {
-      setTab('youtube');
       void loadYouTube();
     }
   };
@@ -186,13 +184,13 @@ export function Studio() {
     await loadMedia(await file.arrayBuffer(), null, file.name.replace(/\.[^.]+$/, ''));
   };
 
-  // Bookmarklet hand-off: Grab Reel / Grab YouTube open this page and post the video's bytes.
+  // Bookmarklet hand-off: Grab video opens this page and post the video's bytes.
   useEffect(() => {
     const from = new URLSearchParams(location.search).get('from');
     if (from !== 'instagram' && from !== 'youtube') return;
     const site = HANDOFF[from];
     const origins: readonly string[] = site.origins;
-    setTab(from);
+    setTab('grab');
     if (!window.opener) {
       setError(`Open this from the ${site.button} bookmark while ${site.thing} is on screen`);
       return;
@@ -343,42 +341,29 @@ export function Studio() {
       <div className="workspace">
         <main>
           <div className="tabs" role="tablist">
-            {([['youtube', 'YouTube'], ['instagram', 'Instagram Reel'], ['file', 'Video file']] as const).map(([id, label]) => (
+            {([['grab', 'YouTube or Instagram'], ['file', 'Video file']] as const).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
             ))}
           </div>
 
-          {(tab === 'youtube' || tab === 'instagram') && (
-            <form className="row" onSubmit={event => { event.preventDefault(); loadLink(); }}>
-              <input className="field" type="url" inputMode="url" value={link}
-                placeholder={tab === 'youtube'
-                  ? 'https://www.youtube.com/watch?v=… or a Shorts link'
-                  : 'https://www.instagram.com/reel/…'}
-                onChange={event => setLink(event.target.value)} disabled={Boolean(busy)} />
-              <button className="btn" disabled={Boolean(busy) || !link.trim()}>Load</button>
-            </form>
-          )}
-
-          {tab === 'youtube' && (
-            <details className="hint" open={Boolean(error && /Grab YouTube/.test(error))}>
-              <summary>YouTube refused the link?</summary>
-              <p style={{margin: '8px 0 0'}}>
-                YouTube blocks cloud servers, so links can fail here. Drag <Bookmarklet file="youtube" label="Grab YouTube" /> to
-                your bookmarks bar, open the video on youtube.com, and click it. The video then downloads in your own
-                browser, with no sign-in, and opens here.
-              </p>
-            </details>
-          )}
-
-          {tab === 'instagram' && (
-            <details className="hint">
-              <summary>Instagram refused the link?</summary>
-              <p style={{margin: '8px 0 0'}}>
-                Instagram sometimes blocks servers. Drag <Bookmarklet file="instagram" label="Grab Reel" /> to your
-                bookmarks bar, open the Reel on instagram.com, and click it. The Reel then downloads in your own browser
-                and opens here.
-              </p>
-            </details>
+          {tab === 'grab' && (
+            <>
+              <ol className="steps">
+                <li>Drag <Bookmarklet file="grab" label="Grab video" /> to your bookmarks bar. You only do this once.</li>
+                <li>Open the video on youtube.com, or the Reel on instagram.com.</li>
+                <li>Click <strong>Grab video</strong> in your bookmarks bar. The video downloads in your own browser,
+                  with no sign-in, and opens here.</li>
+              </ol>
+              <details className="hint">
+                <summary>Or paste a link (YouTube and Instagram often block this)</summary>
+                <form className="row" style={{marginTop: 8}} onSubmit={event => { event.preventDefault(); loadLink(); }}>
+                  <input className="field" type="url" inputMode="url" value={link}
+                    placeholder="A YouTube, Shorts or Instagram Reel link"
+                    onChange={event => setLink(event.target.value)} disabled={Boolean(busy)} />
+                  <button className="btn" disabled={Boolean(busy) || !link.trim()}>Load</button>
+                </form>
+              </details>
+            </>
           )}
 
           {tab === 'file' && (

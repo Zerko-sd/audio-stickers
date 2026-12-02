@@ -1,4 +1,4 @@
-// "Grab YouTube" bookmarklet body. Runs on a YouTube video or Shorts page in the
+// YouTube half of the "Grab video" bookmarklet. Runs on a YouTube video or Shorts page in the
 // person's own browser, downloads the video there (YouTube blocks cloud servers,
 // not people's own connections), and hands the bytes to the Audio Stickers window
 // it opens. No sign-in is used: requests go out without cookies. `APP` (the app's
@@ -103,12 +103,12 @@ async function download(format, label, progress) {
 
 (async () => {
   if (!/(^|\.)youtube\.com$/.test(location.hostname)) {
-    say('Open a YouTube video first, then click Grab YouTube again.', true);
+    say('Open a YouTube video or Instagram Reel first, then click Grab video again.', true);
     return;
   }
   const id = videoId();
   if (!id) {
-    say('Open the video on its own page (a /watch or /shorts link), then click Grab YouTube.', true);
+    say('Open the video on its own page (a /watch or /shorts link), then click Grab video.', true);
     return;
   }
   // Open the app now, while the click still counts as a user gesture.
