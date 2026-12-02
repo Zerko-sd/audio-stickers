@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import {Archivo, IBM_Plex_Mono} from 'next/font/google';
+import {Analytics} from '@vercel/analytics/next';
 import './globals.css';
 
 // Archivo's width axis gives the expanded caps used for headings and labels.
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
