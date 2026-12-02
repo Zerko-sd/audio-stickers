@@ -16,7 +16,11 @@ type Media = {
 type Output = StickerResult & {name: string; webpUrl: string; oggUrl: string};
 type Busy = {message: string; fraction: number | null};
 
-const INSTAGRAM = 'https://www.instagram.com';
+// Sites whose bookmarklets hand video over to this page, and the origins they post from.
+const HANDOFF = {
+  instagram: {origins: ['https://www.instagram.com'], name: 'Instagram', button: 'Grab Reel', thing: 'an Instagram Reel'},
+  youtube: {origins: ['https://www.youtube.com', 'https://m.youtube.com'], name: 'YouTube', button: 'Grab YouTube', thing: 'a YouTube video'}
+} as const;
 const MAX_FILE = 500 * 1024 * 1024;
 
 function slug(value: string) {
@@ -182,31 +186,36 @@ export function Studio() {
     await loadMedia(await file.arrayBuffer(), null, file.name.replace(/\.[^.]+$/, ''));
   };
 
-  // Instagram hand-off: the Grab Reel bookmarklet opens this page and posts the Reel's bytes.
+  // Bookmarklet hand-off: Grab Reel / Grab YouTube open this page and post the video's bytes.
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('from') !== 'instagram') return;
-    setTab('instagram');
+    const from = new URLSearchParams(location.search).get('from');
+    if (from !== 'instagram' && from !== 'youtube') return;
+    const site = HANDOFF[from];
+    const origins: readonly string[] = site.origins;
+    setTab(from);
     if (!window.opener) {
-      setError('Open this from the Grab Reel bookmark while an Instagram Reel is on screen');
+      setError(`Open this from the ${site.button} bookmark while ${site.thing} is on screen`);
       return;
     }
-    setBusy({message: 'Waiting for the Reel from Instagram…', fraction: null});
+    setBusy({message: `Waiting for the video from ${site.name}…`, fraction: null});
     let received = false;
     const ping = setInterval(() => {
-      try { window.opener?.postMessage({type: 'audio-stickers:ready'}, INSTAGRAM); } catch { /* opener closed */ }
+      for (const origin of origins) {
+        try { window.opener?.postMessage({type: 'audio-stickers:ready'}, origin); } catch { /* opener closed */ }
+      }
     }, 400);
     const listen = (event: MessageEvent) => {
-      if (event.origin !== INSTAGRAM || event.source !== window.opener) return;
+      if (!origins.includes(event.origin) || event.source !== window.opener) return;
       if (event.data?.type === 'audio-stickers:media' && !received && event.data.video instanceof ArrayBuffer) {
         received = true;
         clearInterval(ping);
         history.replaceState(null, '', '/');
         void loadMedia(event.data.video, event.data.audio instanceof ArrayBuffer ? event.data.audio : null,
-          String(event.data.name || 'instagram-reel'));
+          String(event.data.name || `${from}-video`));
       } else if (event.data?.type === 'audio-stickers:error') {
         clearInterval(ping);
         setBusy(null);
-        setError(String(event.data.message || 'Instagram did not hand over the video'));
+        setError(String(event.data.message || `${site.name} did not hand over the video`));
       }
     };
     window.addEventListener('message', listen);
@@ -348,6 +357,17 @@ export function Studio() {
                 onChange={event => setLink(event.target.value)} disabled={Boolean(busy)} />
               <button className="btn" disabled={Boolean(busy) || !link.trim()}>Load</button>
             </form>
+          )}
+
+          {tab === 'youtube' && (
+            <details className="hint" open={Boolean(error && /Grab YouTube/.test(error))}>
+              <summary>YouTube refused the link?</summary>
+              <p style={{margin: '8px 0 0'}}>
+                YouTube blocks cloud servers, so links can fail here. Drag <Bookmarklet file="youtube" label="Grab YouTube" /> to
+                your bookmarks bar, open the video on youtube.com, and click it. The video then downloads in your own
+                browser, with no sign-in, and opens here.
+              </p>
+            </details>
           )}
 
           {tab === 'instagram' && (

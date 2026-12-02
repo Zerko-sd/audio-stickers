@@ -101,7 +101,7 @@ async function resolve(id: string) {
     }
   }
   throw new YouTubeError(blocked
-    ? 'YouTube asked this server to sign in, so it would not share the video. Download the clip yourself and drop the file here'
+    ? 'YouTube blocks cloud servers, so this link cannot load here. Use the Grab YouTube button below instead (no sign-in needed)'
     : 'YouTube would not share this video. It may be private, age-restricted or region-locked', 502);
 }
 

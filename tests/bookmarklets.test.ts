@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-for (const name of ['instagram', 'whatsapp']) {
+for (const name of ['instagram', 'youtube', 'whatsapp']) {
   test(`${name} bookmarklet compiles`, () => {
     const code = readFileSync(new URL(`../public/bookmarklets/${name}.js`, import.meta.url), 'utf8');
     const body = `void((()=>{const APP=${JSON.stringify('https://example.vercel.app')};\n${code}\n})())`;

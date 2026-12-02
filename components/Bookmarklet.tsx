@@ -2,7 +2,7 @@
 // A draggable bookmarklet link. React refuses `javascript:` hrefs, so set it on the DOM node.
 import {useEffect, useRef, useState} from 'react';
 
-export function Bookmarklet({file, label}: {file: 'instagram' | 'whatsapp'; label: string}) {
+export function Bookmarklet({file, label}: {file: 'instagram' | 'youtube' | 'whatsapp'; label: string}) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [ready, setReady] = useState(false);
   const [hint, setHint] = useState(false);
