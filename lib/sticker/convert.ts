@@ -88,7 +88,29 @@ function draw(canvas: HTMLCanvasElement, source: CanvasImageSource, width: numbe
   const dh = Math.round(sh * scale);
   context.clearRect(0, 0, STICKER_SIDE, STICKER_SIDE);
   context.imageSmoothingQuality = 'high';
-  context.drawImage(source, sx, sy, sw, sh, (STICKER_SIDE - dw) / 2, (STICKER_SIDE - dh) / 2, dw, dh);
+  const top = (STICKER_SIDE - dh) / 2;
+  context.drawImage(source, sx, sy, sw, sh, (STICKER_SIDE - dw) / 2, top, dw, dh);
+  stamp(context, top + dh);
+}
+
+export const CLUB_NAME = 'The DAO Community';
+
+/** Club name on every frame: a dark label centred on the bottom edge of the picture. */
+function stamp(context: CanvasRenderingContext2D, bottom: number) {
+  const family = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+  const label = CLUB_NAME.toUpperCase();
+  context.font = `700 22px ${family}`;
+  context.letterSpacing = '1px';
+  const width = Math.ceil(context.measureText(label).width) + 24;
+  const height = 34;
+  const x = Math.round((STICKER_SIDE - width) / 2);
+  const y = Math.round(bottom - height - 10);
+  context.fillStyle = 'rgba(5, 23, 31, 0.88)';
+  context.fillRect(x, y, width, height);
+  context.fillStyle = '#ffffff';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(label, STICKER_SIDE / 2, y + height / 2 + 1);
 }
 
 async function encodeFrame(bitmap: ImageBitmap, duration: number, quality: number): Promise<Frame> {

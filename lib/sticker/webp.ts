@@ -52,9 +52,9 @@ function imageChunks(frame: ArrayBuffer) {
 // WhatsApp reads sticker JSON from an EXIF IFD tag 0x5741. `sound-sha256` links the Ogg sound.
 export async function stickerExif(ogg: ArrayBuffer) {
   const metadata = text.encode(JSON.stringify({
-    'sticker-pack-id': 'audio-stickers',
-    'sticker-pack-name': 'Audio Stickers',
-    'sticker-pack-publisher': 'Audio Stickers',
+    'sticker-pack-id': 'the-dao-community',
+    'sticker-pack-name': 'The DAO Community',
+    'sticker-pack-publisher': 'The DAO Community',
     'emojis': ['🔊'],
     'sound-sha256': toBase64(await crypto.subtle.digest('SHA-256', ogg))
   }));
